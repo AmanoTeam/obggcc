@@ -5,10 +5,11 @@ Subject: [PATCH] GDB fixes
 
 ---
 diff --git a/gdb/Makefile.in b/gdb/Makefile.in
-index 41dbb81..cd54337 100644
+diff --git a/gdb/Makefile.in b/gdb/Makefile.in
+index 145cd26..53f31ab 100644
 --- a/gdb/Makefile.in
 +++ b/gdb/Makefile.in
-@@ -1176,6 +1176,7 @@ COMMON_SFILES = \
+@@ -1223,6 +1223,7 @@ COMMON_SFILES = \
  	progspace.c \
  	progspace-and-thread.c \
  	prologue-value.c \
@@ -17,7 +18,7 @@ index 41dbb81..cd54337 100644
  	record-btrace.c \
  	record-full.c \
 diff --git a/gdb/aarch64-linux-tdep.c b/gdb/aarch64-linux-tdep.c
-index 85e6175..24c9375 100644
+index ae3ec02..3e4269f 100644
 --- a/gdb/aarch64-linux-tdep.c
 +++ b/gdb/aarch64-linux-tdep.c
 @@ -2728,7 +2728,7 @@ aarch64_linux_report_signal_info (struct gdbarch *gdbarch,
@@ -86,7 +87,7 @@ index 85e6175..24c9375 100644
        uiout->text ("\n");
        uiout->text (_("Fault address unavailable"));
 diff --git a/gdb/maint.c b/gdb/maint.c
-index f5711d9..e3547cd 100644
+index 8a5a203..cbec781 100644
 --- a/gdb/maint.c
 +++ b/gdb/maint.c
 @@ -51,6 +51,22 @@
@@ -113,7 +114,7 @@ index f5711d9..e3547cd 100644
  
  #ifndef _WIN32
 diff --git a/gdb/nat/gdb_ptrace.h b/gdb/nat/gdb_ptrace.h
-index e060716..fb780e1 100644
+index c8ae89c..4578bf4 100644
 --- a/gdb/nat/gdb_ptrace.h
 +++ b/gdb/nat/gdb_ptrace.h
 @@ -121,6 +121,24 @@
@@ -138,9 +139,9 @@ index e060716..fb780e1 100644
 +# endif
 +#endif
 +
- /* Some systems, at least AIX and HP-UX have a ptrace with five
-    arguments.  Since we never use the fifth argument, define a ptrace
-    macro that calls the real ptrace with the last argument set to
+ /* AIX has a ptrace with five arguments.  Since we never use the fifth
+    argument, define a ptrace macro that calls ptrace64 with the last
+    argument set to zero.  */
 diff --git a/gdb/pthread_once.c b/gdb/pthread_once.c
 new file mode 100644
 index 0000000..53ef7a3
@@ -253,10 +254,10 @@ index 0000000..53ef7a3
 +
 +#endif /* __linux__ */
 diff --git a/gdbserver/Makefile.in b/gdbserver/Makefile.in
-index aac8742..b0a214c 100644
+index e489af1..dd94d2b 100644
 --- a/gdbserver/Makefile.in
 +++ b/gdbserver/Makefile.in
-@@ -187,6 +187,7 @@ SFILES = \
+@@ -191,6 +191,7 @@ SFILES = \
  	$(srcdir)/hostio.cc \
  	$(srcdir)/i387-fp.cc \
  	$(srcdir)/inferiors.cc \
@@ -264,7 +265,7 @@ index aac8742..b0a214c 100644
  	$(srcdir)/linux-aarch64-low.cc \
  	$(srcdir)/linux-arc-low.cc \
  	$(srcdir)/linux-arm-low.cc \
-@@ -261,6 +262,7 @@ OBS = \
+@@ -265,6 +266,7 @@ OBS = \
  	inferiors.o \
  	mem-break.o \
  	notif.o \
@@ -273,10 +274,10 @@ index aac8742..b0a214c 100644
  	remote-utils.o \
  	server.o \
 diff --git a/gnulib/configure b/gnulib/configure
-index de2f5c4..56091b5 100755
+index caf9346..1d61b2e 100755
 --- a/gnulib/configure
 +++ b/gnulib/configure
-@@ -26969,6 +26969,7 @@ $as_echo "#define GNULIB_TEST_GETTIMEOFDAY 1" >>confdefs.h
+@@ -26975,6 +26975,7 @@ $as_echo "#define GNULIB_TEST_GETTIMEOFDAY 1" >>confdefs.h
  
    if test $ac_cv_func_glob = no; then
      HAVE_GLOB=0
@@ -298,4 +299,3 @@ index f59b84f..d6404ad 100644
      AC_CACHE_CHECK([for GNU glob interface version 1 or 2],
 -- 
 2.56.0
-
