@@ -437,7 +437,6 @@ if ! [ -f "${binutils_tarball}" ]; then
 	fi
 	
 	patch --directory="${binutils_directory}" --strip='1' --input="${workdir}/patches/0001-Add-relative-RPATHs-to-binutils-host-tools.patch"
-	patch --directory="${binutils_directory}" --strip='1' --input="${workdir}/patches/0001-Don-t-warn-about-local-symbols-within-the-globals.patch"
 	patch --directory="${binutils_directory}" --strip='1' --input="${workdir}/patches/0001-Don-t-warn-about-errors-while-trying-to-create-the-.eh_frame_hdr-section.patch"
 	patch --directory="${binutils_directory}" --strip='1' --input="${workdir}/patches/0001-ELF-Accept-.rodata-.tdata-and-.tbss-section-directives-like-LLVM.patch"
 	patch --directory="${binutils_directory}" --strip='1' --input="${workdir}/patches/0001-ARM-Accept-unified-syntax-conditional-suffix-form-in-divided-syntax.patch"
