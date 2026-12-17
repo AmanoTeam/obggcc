@@ -5,7 +5,6 @@ Subject: [PATCH] GDB fixes
 
 ---
 diff --git a/gdb/Makefile.in b/gdb/Makefile.in
-diff --git a/gdb/Makefile.in b/gdb/Makefile.in
 index 145cd26..53f31ab 100644
 --- a/gdb/Makefile.in
 +++ b/gdb/Makefile.in
