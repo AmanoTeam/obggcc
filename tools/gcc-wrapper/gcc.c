@@ -746,11 +746,31 @@ static clang_option_t CLANG_SPECIFIC_REMOVE[] = {
 		.value = 0
 	},
 	{
+		.name = "-Wconditional-uninitialized",
+		.value = 0
+	},
+	{
+		.name = "-Wparentheses-equality",
+		.value = 0
+	},
+	{
 		.name = "-fmodule-map-file",
 		.value = 1
 	},
 	{
-		.name = "-Wconditional-uninitialized",
+		.name = "--thinlto-jobs",
+		.value = 1
+	},
+	{
+		.name = "--thinlto-cache-dir",
+		.value = 1
+	},
+	{
+		.name = "--symbol-ordering-file",
+		.value = 1
+	},
+	{
+		.name = "-fno-emulated-tls",
 		.value = 0
 	}
 };
