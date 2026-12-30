@@ -20,22 +20,39 @@ static const char HYPHEN[] = "-";
 #endif
 
 static const char* const BINUTILS[] = {
+	"addr2line" EXE,
 	"ar" EXE,
 	"as" EXE,
+	"c++filt" EXE,
+	"cpp" EXE,
+	"dlltool" EXE,
+	"dllwrap" EXE,
+	"dwp" EXE,
+	"elfedit" EXE,
+	"gcc-ar" EXE,
+	"gcc-nm" EXE,
+	"gcc-ranlib" EXE,
+	"gcov" EXE,
+	"gcov-dump" EXE,
+	"gcov-tool" EXE,
+	"gprof" EXE,
+	"gdb" EXE,
+	"gdb-add-index" EXE,
+	"gstack" EXE,
 	"ld" EXE,
 	"ld.bfd" EXE,
 	"ld.gold" EXE,
-	"dwp" EXE,
+	"lto-dump" EXE,
 	"nm" EXE,
 	"objcopy" EXE,
 	"objdump" EXE,
 	"ranlib" EXE,
 	"readelf" EXE,
+	"size" EXE,
+	"strings" EXE,
 	"strip" EXE,
 	"windmc" EXE,
-	"windres" EXE,
-	"dlltool" EXE,
-	"dllwrap" EXE
+	"windres" EXE
 };
 
 static int binutils_matches(const char* const name) {
@@ -55,6 +72,41 @@ static int binutils_matches(const char* const name) {
 	
 }
 
+static const char* binutils_match(const char* const file_name, int* const status) {
+	
+	const char* ptr = NULL;
+	const char* name = NULL;
+	
+	if (binutils_matches(file_name)) {
+		*status = 0;
+		return file_name;
+	}
+	
+	ptr = strchr(file_name, '\0');
+	
+	while (1) {
+		const unsigned char ch = *ptr;
+		
+		if (ptr == file_name) {
+			break;
+		}
+		
+		if (ch == '-' && binutils_matches(ptr + 1)) {
+			name = (ptr + 1);
+		}
+		
+		ptr--;
+	}
+	
+	if (name == NULL) {
+		return NULL;
+	}
+	
+	*status = 1;
+	return name;
+	
+}
+
 int main(int argc, char* argv[]) {
 	
 	int err = ERR_SUCCESS;
@@ -67,8 +119,10 @@ int main(int argc, char* argv[]) {
 	
 	char* triplet = NULL;
 	
-	char* name = NULL;
+	const char* name = NULL;
 	char* executable = NULL;
+	
+	int status = 0;
 	
 	app_filename = get_app_filename();
 	
@@ -86,40 +140,55 @@ int main(int argc, char* argv[]) {
 		goto end;
 	}
 	
-	if (!binutils_matches(file_name)) {
+	name = binutils_match(file_name, &status);
+	
+	if (name == NULL) {
 		err = ERR_UNKNOWN_BINUTILS_WRAPPER;
 		goto end;
 	}
 	
-	name = file_name;
-	
-	get_parent_path(app_filename, parent_directory, 2);
-	file_name = basename(parent_directory);
-	
-	triplet = malloc(strlen(file_name) + 1);
-	
-	if (triplet == NULL) {
-		err = ERR_MEM_ALLOC_FAILURE;
-		goto end;
+	if (status) {
+		get_parent_path(app_filename, parent_directory, 1);
+		
+		executable = malloc(strlen(parent_directory) + strlen(PATHSEP_S) + strlen(name) + 1);
+		
+		if (executable == NULL) {
+			err = ERR_MEM_ALLOC_FAILURE;
+			goto end;
+		}
+		
+		strcpy(executable, parent_directory);
+		strcat(executable, PATHSEP_S);
+		strcat(executable, name);
+	} else {
+		get_parent_path(app_filename, parent_directory, 2);
+		file_name = basename(parent_directory);
+		
+		triplet = malloc(strlen(file_name) + 1);
+		
+		if (triplet == NULL) {
+			err = ERR_MEM_ALLOC_FAILURE;
+			goto end;
+		}
+		
+		strcpy(triplet, file_name);
+		
+		get_parent_path(app_filename, parent_directory, 3);
+		
+		executable = malloc(strlen(parent_directory) + strlen(BIN_DIR) + strlen(PATHSEP_S) + strlen(triplet) + strlen(HYPHEN) + strlen(name) + 1);
+		
+		if (executable == NULL) {
+			err = ERR_MEM_ALLOC_FAILURE;
+			goto end;
+		}
+		
+		strcpy(executable, parent_directory);
+		strcat(executable, BIN_DIR);
+		strcat(executable, PATHSEP_S);
+		strcat(executable, triplet);
+		strcat(executable, HYPHEN);
+		strcat(executable, name);
 	}
-	
-	strcpy(triplet, file_name);
-	
-	get_parent_path(app_filename, parent_directory, 3);
-	
-	executable = malloc(strlen(parent_directory) + strlen(BIN_DIR) + strlen(PATHSEP_S) + strlen(triplet) + strlen(HYPHEN) + strlen(name) + 1);
-	
-	if (executable == NULL) {
-		err = ERR_MEM_ALLOC_FAILURE;
-		goto end;
-	}
-	
-	strcpy(executable, parent_directory);
-	strcat(executable, BIN_DIR);
-	strcat(executable, PATHSEP_S);
-	strcat(executable, triplet);
-	strcat(executable, HYPHEN);
-	strcat(executable, name);
 	
 	if (execute_command(executable, argv) == -1) {
 		err = ERR_EXECVE_FAILURE;
